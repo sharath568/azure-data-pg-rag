@@ -1,0 +1,31 @@
+# Local Postgres 16 + pgvector for development. Free, no Azure needed.
+#   docker compose up -d
+#   pgrag init && pgrag ingest examples/docs
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: pgrag-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pgrag
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgrag-data:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    # Room for HNSW builds on bigger benchmarks. Lower these on a small laptop.
+    command: >
+      postgres
+        -c shared_buffers=256MB
+        -c maintenance_work_mem=512MB
+        -c max_parallel_maintenance_workers=2
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pgrag"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgrag-data:

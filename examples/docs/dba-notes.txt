@@ -1,0 +1,9 @@
+Notes for DBAs coming to vector search
+
+An embedding column is just another column. It gets backed up, restored, replicated and secured with the rest of the row. Point-in-time restore covers your vectors the same way it covers your orders table.
+
+Vector indexes are maintained by the database like any other index. Inserts and updates keep them current, and VACUUM cleans up dead tuples. Watch index size with pg_relation_size and keep an eye on autovacuum for tables with heavy churn.
+
+Use EXPLAIN ANALYZE to confirm a vector query uses the index. The pattern that uses an HNSW index is ORDER BY embedding <=> $1 LIMIT n. Wrapping the distance in other expressions or ordering by something else can force a sequential scan.
+
+pg_stat_statements works for vector queries too, so you can find the slow ones the same way you always have.

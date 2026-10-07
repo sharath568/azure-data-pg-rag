@@ -1,0 +1,99 @@
+{
+  "n": 20000,
+  "dims": 384,
+  "queries": 200,
+  "k": 10,
+  "seed": 42,
+  "clusters": 64,
+  "noise": 1.0,
+  "environment": {
+    "server_version": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "pgvector": "0.8.0",
+    "pg_diskann_available": false,
+    "shared_buffers": "128MB",
+    "maintenance_work_mem": "512MB",
+    "max_parallel_maintenance_workers": "2",
+    "client_platform": "Linux-6.18.44-fc-v77-x86_64-with-glibc2.39",
+    "client_python": "3.13.16",
+    "client_cpu_count": 2
+  },
+  "load_seconds": 0.208,
+  "table_size_bytes": 33062912,
+  "exact_latency": {
+    "p50_ms": 11.607,
+    "p95_ms": 12.909,
+    "mean_ms": 11.856
+  },
+  "exact_recall": 1.0,
+  "builds": [
+    {
+      "index": "hnsw",
+      "build_seconds": 3.37,
+      "size_bytes": 40968192,
+      "options": {
+        "m": 16,
+        "ef_construction": 64
+      }
+    }
+  ],
+  "sweeps": [
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 10,
+      "recall": 0.8595,
+      "latency": {
+        "p50_ms": 0.489,
+        "p95_ms": 0.704,
+        "mean_ms": 0.518
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 20,
+      "recall": 0.958,
+      "latency": {
+        "p50_ms": 0.534,
+        "p95_ms": 0.752,
+        "mean_ms": 0.559
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 40,
+      "recall": 0.99,
+      "latency": {
+        "p50_ms": 0.672,
+        "p95_ms": 0.931,
+        "mean_ms": 0.772
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 80,
+      "recall": 0.999,
+      "latency": {
+        "p50_ms": 0.749,
+        "p95_ms": 0.959,
+        "mean_ms": 0.773
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 160,
+      "recall": 0.9995,
+      "latency": {
+        "p50_ms": 0.946,
+        "p95_ms": 1.26,
+        "mean_ms": 0.967
+      }
+    }
+  ],
+  "notes": [
+    "pg_diskann not available on this server; DiskANN skipped."
+  ]
+}
