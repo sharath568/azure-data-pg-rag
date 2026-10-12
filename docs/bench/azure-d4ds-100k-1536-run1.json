@@ -1,0 +1,105 @@
+{
+  "n": 100000,
+  "dims": 1536,
+  "queries": 200,
+  "k": 10,
+  "seed": 42,
+  "clusters": 64,
+  "noise": 1.0,
+  "environment": {
+    "server_version": "PostgreSQL 16.15 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit",
+    "pgvector": "0.8.2",
+    "pg_diskann_available": true,
+    "shared_buffers": "4GB",
+    "maintenance_work_mem": "4GB",
+    "max_parallel_maintenance_workers": "2",
+    "client_platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "client_python": "3.14.8",
+    "client_cpu_count": 18
+  },
+  "load_seconds": 81.124,
+  "table_size_bytes": 834134016,
+  "exact_latency": {
+    "p50_ms": 391.721,
+    "p95_ms": 450.557,
+    "mean_ms": 400.661
+  },
+  "exact_recall": 1.0,
+  "builds": [
+    {
+      "index": "hnsw",
+      "build_seconds": 184.112,
+      "size_bytes": 819208192,
+      "options": {
+        "m": 16,
+        "ef_construction": 64
+      }
+    },
+    {
+      "index": "diskann",
+      "build_seconds": 162.666,
+      "size_bytes": 841973760,
+      "options": {}
+    }
+  ],
+  "sweeps": [
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 10,
+      "recall": 0.5215,
+      "latency": {
+        "p50_ms": 37.75,
+        "p95_ms": 115.774,
+        "mean_ms": 54.319
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 20,
+      "recall": 0.6755,
+      "latency": {
+        "p50_ms": 37.522,
+        "p95_ms": 136.227,
+        "mean_ms": 59.083
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 40,
+      "recall": 0.8125,
+      "latency": {
+        "p50_ms": 35.447,
+        "p95_ms": 144.52,
+        "mean_ms": 53.088
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 80,
+      "recall": 0.903,
+      "latency": {
+        "p50_ms": 36.292,
+        "p95_ms": 165.409,
+        "mean_ms": 54.987
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 160,
+      "recall": 0.9565,
+      "latency": {
+        "p50_ms": 36.553,
+        "p95_ms": 146.547,
+        "mean_ms": 55.428
+      }
+    }
+  ],
+  "notes": [
+    "could not set diskann.l_value_search: invalid configuration parameter name \"diskann.l_value_search\"\nDETAIL:  \"diskann\" is a reserved prefix."
+  ]
+}

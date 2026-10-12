@@ -10,7 +10,7 @@ What it does:
 4. Builds an HNSW index, records build time and size, then for each
    ``ef_search`` value measures recall@k and per-query latency p50/p95.
 5. If ``pg_diskann`` is available, drops HNSW, builds DiskANN and repeats
-   with a few ``diskann.l_value_search`` values.
+   with a few ``diskann.l_value_is`` values.
 
 Latency is wall-clock time measured in the client around a prepared query,
 so it includes the network round trip. On a local socket that is tiny; on a
@@ -375,22 +375,20 @@ def _bench_diskann(
     )
     for value in l_search:
         try:
-            conn.execute(
-                "SELECT set_config('diskann.l_value_search', %s, false)", (str(int(value)),)
-            )
+            conn.execute("SELECT set_config('diskann.l_value_is', %s, false)", (str(int(value)),))
         except psycopg.Error as exc:
-            result.notes.append(f"could not set diskann.l_value_search: {exc}".strip())
+            result.notes.append(f"could not set diskann.l_value_is: {exc}".strip())
             break
         found, samples = _timed_queries(conn, qvecs, k)
         point = SweepPoint(
             "diskann",
-            "diskann.l_value_search",
+            "diskann.l_value_is",
             int(value),
             round(recall_at_k(found, truth, k), 4),
             latency_stats(samples),
         )
         result.sweeps.append(point)
-        say(f"  diskann l_value_search={value}: recall@{k}={point.recall:.3f}")
+        say(f"  diskann l_value_is={value}: recall@{k}={point.recall:.3f}")
 
 
 def _fmt_bytes(n: int) -> str:

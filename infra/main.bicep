@@ -143,7 +143,7 @@ resource extensions 'Microsoft.DBforPostgreSQL/flexibleServers/configurations@20
   name: 'azure.extensions'
   properties: {
     value: 'VECTOR,PG_DISKANN,AZURE_AI'
-    source: 'user-defined'
+    source: 'user-override'
   }
 }
 

@@ -82,7 +82,7 @@ My budget for all of this is under 100 USD of Azure spend. The Azure free accoun
 
 Two things you only get on Azure are worth calling out, with the honest note that I have written and tested the code paths locally but not yet measured them on Azure.
 
-**DiskANN.** `pg_diskann` adds a `diskann` index type on top of pgvector's `vector` column. It is the same `CREATE INDEX ... USING diskann (embedding vector_cosine_ops)` you would expect, with `diskann.l_value_search` as the query-time knob. pgrag's migration checks whether the extension exists and skips with a notice if it doesn't, and the benchmark runs it automatically when it is there.
+**DiskANN.** `pg_diskann` adds a `diskann` index type on top of pgvector's `vector` column. It is the same `CREATE INDEX ... USING diskann (embedding vector_cosine_ops)` you would expect, with `diskann.l_value_is` as the query-time knob. pgrag's migration checks whether the extension exists and skips with a notice if it doesn't, and the benchmark runs it automatically when it is there.
 
 **In-database embeddings.** With the `azure_ai` extension, `azure_openai.create_embeddings('text-embedding-3-small', content)` returns an array you can cast to `vector`. That turns a backfill into a plain `UPDATE`, and it lets a search function embed the question itself, so the app sends text and gets ranked chunks back in one round trip. Each call is a billable API request, so batch it.
 

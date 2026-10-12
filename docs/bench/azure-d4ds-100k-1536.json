@@ -1,0 +1,147 @@
+{
+  "n": 100000,
+  "dims": 1536,
+  "queries": 200,
+  "k": 10,
+  "seed": 42,
+  "clusters": 64,
+  "noise": 1.0,
+  "environment": {
+    "server_version": "PostgreSQL 16.15 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit",
+    "pgvector": "0.8.2",
+    "pg_diskann_available": true,
+    "shared_buffers": "4GB",
+    "maintenance_work_mem": "4GB",
+    "max_parallel_maintenance_workers": "2",
+    "client_platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "client_python": "3.14.8",
+    "client_cpu_count": 18
+  },
+  "load_seconds": 73.351,
+  "table_size_bytes": 834134016,
+  "exact_latency": {
+    "p50_ms": 387.224,
+    "p95_ms": 602.055,
+    "mean_ms": 428.214
+  },
+  "exact_recall": 1.0,
+  "builds": [
+    {
+      "index": "hnsw",
+      "build_seconds": 162.844,
+      "size_bytes": 819208192,
+      "options": {
+        "m": 16,
+        "ef_construction": 64
+      }
+    },
+    {
+      "index": "diskann",
+      "build_seconds": 139.196,
+      "size_bytes": 841973760,
+      "options": {}
+    }
+  ],
+  "sweeps": [
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 10,
+      "recall": 0.477,
+      "latency": {
+        "p50_ms": 22.971,
+        "p95_ms": 25.106,
+        "mean_ms": 23.217
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 20,
+      "recall": 0.6255,
+      "latency": {
+        "p50_ms": 23.084,
+        "p95_ms": 25.453,
+        "mean_ms": 23.313
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 40,
+      "recall": 0.787,
+      "latency": {
+        "p50_ms": 23.205,
+        "p95_ms": 25.244,
+        "mean_ms": 23.528
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 80,
+      "recall": 0.892,
+      "latency": {
+        "p50_ms": 23.554,
+        "p95_ms": 26.254,
+        "mean_ms": 23.864
+      }
+    },
+    {
+      "index": "hnsw",
+      "param": "hnsw.ef_search",
+      "value": 160,
+      "recall": 0.95,
+      "latency": {
+        "p50_ms": 23.804,
+        "p95_ms": 26.94,
+        "mean_ms": 24.234
+      }
+    },
+    {
+      "index": "diskann",
+      "param": "diskann.l_value_is",
+      "value": 20,
+      "recall": 0.71,
+      "latency": {
+        "p50_ms": 23.267,
+        "p95_ms": 25.662,
+        "mean_ms": 23.551
+      }
+    },
+    {
+      "index": "diskann",
+      "param": "diskann.l_value_is",
+      "value": 40,
+      "recall": 0.8575,
+      "latency": {
+        "p50_ms": 23.358,
+        "p95_ms": 27.092,
+        "mean_ms": 23.87
+      }
+    },
+    {
+      "index": "diskann",
+      "param": "diskann.l_value_is",
+      "value": 80,
+      "recall": 0.9515,
+      "latency": {
+        "p50_ms": 23.566,
+        "p95_ms": 26.057,
+        "mean_ms": 24.182
+      }
+    },
+    {
+      "index": "diskann",
+      "param": "diskann.l_value_is",
+      "value": 160,
+      "recall": 0.9865,
+      "latency": {
+        "p50_ms": 24.02,
+        "p95_ms": 26.879,
+        "mean_ms": 24.814
+      }
+    }
+  ],
+  "notes": []
+}

@@ -36,12 +36,24 @@ if [[ -z "${CLIENT_IP:-}" ]]; then
   [[ -n "$CLIENT_IP" ]] || { echo "could not detect your IP; set CLIENT_IP" >&2; exit 1; }
 fi
 
+# Re-use the password from an earlier run, so a re-run doesn't reset the admin.
+if [[ -z "${ADMIN_PASSWORD:-}" && -f "$OUT_ENV" ]]; then
+  ADMIN_PASSWORD="$(sed -n 's/^PGRAG_ADMIN_PASSWORD=//p' "$OUT_ENV")"
+fi
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20)Aa1!}"
 
 echo "Resource group : $RG ($LOCATION)"
 echo "Postgres SKU   : $SKU, 32 GiB, PostgreSQL 16"
 echo "Client IP      : $CLIENT_IP"
 echo "Budget         : $MONTHLY_BUDGET per month, alerts to $BUDGET_EMAIL"
+
+# Save the password before deploying: if the deployment fails half-way (the
+# server exists, a child resource doesn't), you still need it.
+umask 077
+{
+  echo "# Written by scripts/up.sh. Contains secrets; do not commit."
+  echo "PGRAG_ADMIN_PASSWORD=$ADMIN_PASSWORD"
+} > "$OUT_ENV"
 
 az group create --name "$RG" --location "$LOCATION" --tags project=pgrag --output none
 
@@ -69,6 +81,7 @@ DSN="postgresql://${ADMIN}:${ADMIN_PASSWORD}@${FQDN}:5432/${DB}?sslmode=require"
 
 {
   echo "# Written by scripts/up.sh. Contains secrets; do not commit."
+  echo "PGRAG_ADMIN_PASSWORD=$ADMIN_PASSWORD"
   echo "PGRAG_DSN=$DSN"
   echo "PGRAG_EMBED_DIMS=1536"
 } > "$OUT_ENV"

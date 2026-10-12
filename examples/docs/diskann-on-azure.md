@@ -8,6 +8,6 @@ Creating the index looks just like HNSW with a different access method:
 
     CREATE INDEX ON chunks USING diskann (embedding vector_cosine_ops);
 
-At query time the search list size is controlled with the `diskann.l_value_search` setting. As with `hnsw.ef_search`, larger values trade latency for recall.
+At query time the search list size is controlled with the `diskann.l_value_is` setting. As with `hnsw.ef_search`, larger values trade latency for recall.
 
 pg_diskann is specific to Azure. It is not part of community PostgreSQL or the pgvector Docker image, so local development uses HNSW and the same queries keep working when you switch the index on Azure.

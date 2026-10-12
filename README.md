@@ -210,10 +210,59 @@ in NumPy, loads the vectors with binary `COPY`, and measures recall@10 and
 p50/p95 latency for an exact scan and for HNSW at several `ef_search` values.
 It also runs DiskANN when `pg_diskann` exists. It writes Markdown and JSON.
 
-The only numbers I have so far are from a **local sandbox container (2 vCPU,
-7.8 GiB RAM, PostgreSQL 16.15, pgvector 0.8.0), not Azure**, and DiskANN was
-not available there. Full details and caveats:
-[docs/bench-local.md](docs/bench-local.md).
+### On Azure (2026-10-11)
+
+Azure Database for PostgreSQL Flexible Server, General Purpose
+`Standard_D4ds_v5` (4 vCores, 16 GiB), PostgreSQL 16.15, pgvector 0.8.2,
+pg_diskann 0.6.5, Central US. Queried from a laptop over the internet, one
+query at a time, so every latency includes a ~20 ms round trip. 100,000 x
+1536 synthetic vectors, 200 queries
+([report](docs/bench/azure-d4ds-100k-1536.md)):
+
+| index | setting | recall@10 | p50 ms | p95 ms |
+|---|---|---:|---:|---:|
+| exact scan | - | 1.000 | 387.22 | 602.05 |
+| HNSW | ef_search=40 | 0.787 | 23.20 | 25.24 |
+| HNSW | ef_search=80 | 0.892 | 23.55 | 26.25 |
+| HNSW | ef_search=160 | 0.950 | 23.80 | 26.94 |
+| DiskANN | l_value_is=40 | 0.858 | 23.36 | 27.09 |
+| DiskANN | l_value_is=80 | 0.952 | 23.57 | 26.06 |
+| DiskANN | l_value_is=160 | **0.987** | 24.02 | 26.88 |
+
+| index | build | size |
+|---|---:|---:|
+| HNSW (m=16, ef_construction=64, `maintenance_work_mem=4GB`) | 162.8 s | 781.3 MiB |
+| DiskANN (defaults) | 139.2 s | 803.0 MiB |
+
+What I take from it:
+
+- **DiskANN gave more recall per setting than HNSW** on this data: 0.952 at
+  `l_value_is=80` against HNSW's 0.950 at `ef_search=160`, and 0.987 at
+  `l_value_is=160`, beyond anything HNSW reached in this sweep (it would
+  need a higher `ef_search` than 160). It also built faster. Index size was
+  about the same.
+- **Over the internet, the index search is not the bottleneck.** Every ANN
+  setting landed at 23 to 24 ms p50, which is the network round trip. Server
+  side, the differences are a few milliseconds at most (the local run below
+  had HNSW at 3 to 6 ms). Pick the setting by recall.
+- **The exact scan is 16x slower** (387 ms) than any index here. At 100k x
+  1536 you want an index.
+- **HNSW builds are not deterministic.** A first run on the same server got
+  0.521 to 0.957 recall where this run got 0.477 to 0.950
+  ([run 1](docs/bench/azure-d4ds-100k-1536-run1.md); its DiskANN step failed
+  on the bug below). HNSW picks each vector's layer at random, so two builds
+  of the same data give different graphs. Run a sweep more than once.
+
+The first run also caught a bug: Azure's DiskANN search setting is
+`diskann.l_value_is`, not `diskann.l_value_search`. Setting the wrong name
+fails with `"diskann" is a reserved prefix`, and run 1 recorded the failure
+as a note instead of DiskANN results. Fixed in `bench.py`.
+
+### Local sandbox
+
+The first numbers came from a **local sandbox container (2 vCPU, 7.8 GiB
+RAM, PostgreSQL 16.15, pgvector 0.8.0)**, where DiskANN was not available.
+Full details and caveats: [docs/bench-local.md](docs/bench-local.md).
 
 | data | index | setting | recall@10 | p50 ms | p95 ms |
 |---|---|---|---:|---:|---:|
@@ -227,12 +276,10 @@ not available there. Full details and caveats:
 Index builds (m=16, ef_construction=64): 20k x 384 took 3.4 s and 39.1 MiB;
 100k x 1536 took 128.5 s and 781.3 MiB with `maintenance_work_mem=2GB`.
 
-Two honest caveats. The synthetic 1536-dim data is harder than real
-embeddings, so read the 100k recall numbers as "tune `ef_search` on your own
-data", not as a pgvector limit. And these are single-client, sequential
-queries on localhost, so they say nothing about throughput or network
-latency on Azure. If you run the bench on Azure, I would love a PR with the
-numbers.
+The synthetic 1536-dim data is harder than real embeddings, so read the 100k
+recall numbers as "tune on your own data", not as a pgvector or DiskANN
+limit. All runs are single-client, sequential queries, so they say nothing
+about throughput.
 
 ## Cost
 
@@ -322,10 +369,11 @@ Being upfront about what this is and isn't:
 - **HNSW on `vector` tops out at 2,000 dimensions.** `text-embedding-3-large`
   (3,072) would need `halfvec` or a shorter `dimensions` setting; pgrag does
   not do halfvec yet.
-- **DiskANN is untested by me.** The migration and the bench path are written
-  and guarded, but I had no `pg_diskann` to run them against. The Azure
-  template compiles and lints with Bicep 0.48 but has not been deployed from
-  this repo.
+- **DiskANN is tested by the benchmark, not by CI.** The bench ran it on
+  Azure (above). CI has no `pg_diskann`, so the migration path is only
+  exercised on Azure. The Azure template was deployed on 2026-10-11
+  (`Standard_D4ds_v5`, no Azure OpenAI); the first deploy caught a bug,
+  fixed in [infra/main.bicep](infra/main.bicep).
 - **API key auth only** for Azure OpenAI and password auth for Postgres. Use
   Microsoft Entra ID and private networking for anything real.
 - **When a separate vector database makes sense:** hundreds of millions of

@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Benchmark results from Azure: Flexible Server `Standard_D4ds_v5`, Central
+  US, 100k x 1536, HNSW and DiskANN
+  ([docs/bench/azure-d4ds-100k-1536.md](docs/bench/azure-d4ds-100k-1536.md)).
+
+### Fixed
+
+- `infra/main.bicep`: the `azure.extensions` configuration used
+  `source: 'user-defined'`, which Azure rejects. Now `user-override`.
+- `pgrag bench`: the DiskANN search setting is `diskann.l_value_is`, not
+  `diskann.l_value_search`. With the wrong name the DiskANN sweep was
+  skipped with a note. Also fixed in the sample docs and the article draft.
+- `scripts/up.sh` writes the admin password to `.env.azure` before
+  deploying, so a failed deployment no longer loses it, and re-uses it on a
+  re-run.
+
 ## [0.1.0] - 2026-10-07
 
 First release.

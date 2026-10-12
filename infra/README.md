@@ -99,6 +99,12 @@ RG=pgrag-bench-rg ./scripts/down.sh
 General Purpose compute is roughly ten to twenty times the hourly price of
 B1ms (see `pgrag cost --sku Standard_D4ds_v5`), so do not leave it running.
 
+I ran exactly this on 2026-10-11 in `centralus` (`LOCATION=centralus`; my
+Free Trial subscription can't create Flexible Server HA or replicas in
+`eastus2`, see the pghadr repo). Deploy plus two full bench runs took about
+35 minutes of D4ds_v5 time, roughly $0.25 at the reference price. Results:
+[README](../README.md#on-azure-2026-10-11).
+
 ## Things to double-check before you deploy
 
 These change over time and I could not verify all of them from here:
@@ -107,6 +113,10 @@ These change over time and I could not verify all of them from here:
   preview and is rolling out by region. If the deployment rejects
   `PG_DISKANN` in `azure.extensions`, remove it from `main.bicep`; pgrag's
   DiskANN migration skips itself when the extension is missing.
+  In `centralus` it was there (pg_diskann 0.6.5). Its query-time setting is
+  `diskann.l_value_is` (default 100), and it only exists once the library is
+  loaded in the session, which happens when the session first uses or builds
+  a DiskANN index. `LOAD 'pg_diskann'` is not allowed on Flexible Server.
 - **Model and SKU availability.** Not every region offers
   `gpt-4.1-mini` (version `2025-04-14`) or `text-embedding-3-small` (version
   `1`) with the `Standard` (regional) deployment type. If the deployment
@@ -115,8 +125,10 @@ These change over time and I could not verify all of them from here:
   the model.
 - **API versions.** The template uses `2024-08-01` for PostgreSQL,
   `2024-10-01` for Cognitive Services and `2023-11-01` for budgets. They
-  compile with Bicep 0.48 and lint clean, but the template has not been
-  deployed from this repo's CI.
+  compile with Bicep 0.48 and lint clean. The first real deploy
+  (2026-10-11) failed on the `azure.extensions` configuration:
+  `source: 'user-defined'` is not a valid value ("Invalid value given for
+  parameter Source"); it is now `user-override`, and the deploy succeeds.
 - **Prices.** Every price mentioned in this repo is a reference value. Use
   the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/).
 
